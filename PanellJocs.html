@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemes Informàtics - Digital Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'JetBrains Mono', monospace; 
+            background-color: #020617; 
+            color: #e2e8f0; 
+            overflow-x: hidden; 
+            min-height: 100vh; 
+        }
+        .font-pixel { font-family: 'Press Start 2P', cursive; }
+        
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        .rosco-container { position: relative; width: 320px; height: 320px; margin: 20px auto; }
+        .rosco-letter { 
+            width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; 
+            border-radius: 4px; border: 1px solid #334155; transition: all 0.3s ease; 
+            font-weight: bold; font-size: 0.8rem; position: absolute; background: #1e293b;
+        }
+        .rosco-letter.active { border-color: #3b82f6; box-shadow: 0 0 15px #3b82f6; transform: scale(1.2); z-index: 10; }
+        .rosco-letter.success { background: #22c55e; border-color: #22c55e; color: white; }
+        .rosco-letter.error { background: #ef4444; border-color: #ef4444; color: white; }
+        .rosco-letter.revealed { background: #eab308; border-color: #eab308; color: black; }
+        
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header id="main-header" class="w-full flex flex-col items-center justify-center text-center mb-12 relative z-10">
+            <div class="inline-block">
+                <h1 class="text-3xl md:text-5xl font-black mb-2 animate-float font-pixel tracking-tighter" style="line-height: 1.2;">
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                        SYSTEMS_LAB
+                    </span>
+                </h1>
+                <div class="h-1 w-full bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50 mb-4"></div>
+            </div>
+            <p class="text-blue-400 font-bold tracking-[0.3em] uppercase text-[10px] md:text-xs bg-blue-900/20 px-4 py-1 rounded-full border border-blue-500/30">
+                <i class="fas fa-terminal mr-2"></i>Terminal de Repàs Informàtic v1.0
+            </p>
+        </header>
+
+        <div id="menu" class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+            <button onclick="startGame('pasaparaula')" class="group p-8 glass rounded-2xl border-blue-500/30 bg-blue-600/10 hover:bg-blue-600/20 transition-all hover:scale-105 text-center">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:rotate-12 transition-transform shadow-lg shadow-blue-900/50">
+                    <i class="fas fa-sync-alt text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 font-pixel text-blue-400">Rosco</h3>
+                <p class="text-sm text-slate-400">El diccionari d'informàtica de la A a la Z.</p>
+            </button>
+
+            <button onclick="startGame('trivial')" class="group p-8 glass rounded-2xl border-purple-500/30 bg-purple-600/10 hover:bg-purple-600/20 transition-all hover:scale-105 text-center">
+                <div class="w-16 h-16 bg-purple-600 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:rotate-12 transition-transform shadow-lg shadow-purple-900/50">
+                    <i class="fas fa-brain text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 font-pixel text-purple-400">Trivial IT</h3>
+                <p class="text-sm text-slate-400">Demostra els teus coneixements teòrics.</p>
+            </button>
+
+            <button onclick="startGame('wall')" class="group p-8 glass rounded-2xl border-pink-500/30 bg-pink-600/10 hover:bg-pink-600/20 transition-all hover:scale-105 text-center">
+                <div class="w-16 h-16 bg-pink-600 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:rotate-12 transition-transform shadow-lg shadow-pink-900/50">
+                    <i class="fas fa-th text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 font-pixel text-pink-400">Mur Connectat</h3>
+                <p class="text-sm text-slate-400">Agrupa conceptes relacionats de 4 en 4.</p>
+            </button>
+
+            <button onclick="startGame('truths')" class="group p-8 glass rounded-2xl border-emerald-500/30 bg-emerald-600/10 hover:bg-emerald-600/20 transition-all hover:scale-105 text-center">
+                <div class="w-16 h-16 bg-emerald-600 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:rotate-12 transition-transform shadow-lg shadow-emerald-900/50">
+                    <i class="fas fa-user-secret text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 font-pixel text-emerald-400">L'Intrús</h3>
+                <p class="text-sm text-slate-400">Identifica quina de les afirmacions és mentida.</p>
+            </button>
+        </div>
+
+        <div id="game-container" class="hidden relative z-10">
+            <button onclick="showMenu()" class="mb-6 text-slate-400 hover:text-white transition-colors flex items-center gap-2 font-bold">
+                <i class="fas fa-arrow-left"></i> Tornar al menú
+            </button>
+            <div id="game-content" class="min-h-[450px] flex flex-col items-center justify-center"></div>
+        </div>
+    </div>
+
+    <script>
+        const DATA = {
+            pasaparaula: [
+                { l: "A", d: "Programa creat per a protegir l'ordinador de virus i altres amenaces.", r: "antivirus" },
+                { l: "B", d: "Còpia de seguretat de les dades.", r: "backup" },
+                { l: "C", d: "Cervell de l'ordinador que executa les ordres (sigles).", r: "cpu" },
+                { l: "D", d: "Component on es guarda tota la informació de manera permanent.", r: "disc dur" },
+                { l: "E", d: "Perifèric que serveix per a digitalitzar documents de paper.", r: "escanner" },
+                { l: "F", d: "Component que dóna energia a tots els elements de la torre.", r: "font d'alimentacio" },
+                { l: "G", d: "Unitat de mesura de capacitat equivalent a 1024 Megabytes.", r: "gigabyte" },
+                { l: "H", d: "Parts físiques i tangibles de l'ordinador.", r: "hardware" },
+                { l: "I", d: "Màquina que serveix per a passar documents digitals a paper.", r: "impresora" },
+                { l: "J", d: "Palanca de control per a jugar a videojocs.", r: "joystick" },
+                { l: "K", d: "Unitat de mesura equivalent a 1024 bytes.", r: "kilobyte" },
+                { l: "L", d: "Sistema operatiu lliure i gratuït amb el logotip d'un pingüí.", r: "linux" },
+                { l: "M", d: "Memòria volàtil on es guarden les dades de programes en execució.", r: "ram" },
+                { l: "N", d: "Emmagatzematge a Internet (com Google Drive o iCloud).", r: "nuvol" },
+                { l: "O", d: "Programa que permet que l'ordinador funcione (Ex: Windows).", r: "sistema operatiu" },
+                { l: "P", d: "Placa on es connecten tots els components interns.", r: "placa base" },
+                { l: "Q", d: "Tipus de teclat més comú per la disposició de les lletres.", r: "qwerty" },
+                { l: "R", d: "Perifèric que serveix per a moure el cursor per la pantalla.", r: "ratoli" },
+                { l: "S", d: "Programes i part lògica de l'ordinador.", r: "software" },
+                { l: "T", d: "Perifèric d'entrada ple de botons amb lletres i números.", r: "teclat" },
+                { l: "U", d: "Port de connexió universal més utilitzat actualment.", r: "usb" },
+                { l: "V", d: "Programa malintencionat que pot fer malbé el sistema.", r: "virus" },
+                { l: "W", d: "Sistema operatiu més famós creat per Microsoft.", r: "windows" },
+                { l: "X", d: "Tipus de xarxa per connectar equips sense fils (WiFi).", r: "wifi" },
+                { l: "Y", d: "Plataforma de vídeos més famosa de Google.", r: "youtube" },
+                { l: "Z", d: "Acció de fer més gran o menuda una imatge a la pantalla.", r: "zoom" }
+            ],
+            trivial: [
+                { q: "Quina d'aquestes és una memòria volàtil?", a: ["Disc Dur", "Memòria RAM", "Pendrive"], c: 1 },
+                { q: "Què signifiquen les sigles CPU?", a: ["Central Process Unit", "Control Personal User", "Carregador Principal Únic"], c: 0 },
+                { q: "Quin perifèric és d'entrada i eixida alhora?", a: ["Monitor tàctil", "Teclat", "Altveus"], c: 0 },
+                { q: "Un Gigabyte són aproximadament...", a: ["1000 KB", "1000 MB", "1000 Bytes"], c: 1 },
+                { q: "Quin d'aquests és un Sistema Operatiu?", a: ["Google Chrome", "Linux", "Microsoft Word"], c: 1 },
+                { q: "Quina tecla s'usa per a copiar un fitxer?", a: ["Ctrl + C", "Ctrl + V", "Ctrl + X"], c: 0 },
+                { q: "On es connecta la targeta gràfica?", a: ["Al disc dur", "A la placa base", "A la font d'alimentació"], c: 1 },
+                { q: "Quin component evita que el processador es creme?", a: ["El ventilador", "El ratolí", "La memòria RAM"], c: 0 },
+                { q: "Què és un SSD?", a: ["Un disc dur modern i ràpid", "Un tipus de virus", "Un cable de xarxa"], c: 0 },
+                { q: "Com es diu el connector de vídeo més comú?", a: ["USB", "SATA", "HDMI"], c: 2 }
+            ],
+            wall: [
+                { n: "Ratolí", g: "Perifèrics" }, { n: "Teclat", g: "Perifèrics" }, { n: "Escàner", g: "Perifèrics" }, { n: "Monitor", g: "Perifèrics" },
+                { n: "Windows", g: "Software" }, { n: "Linux", g: "Software" }, { n: "Android", g: "Software" }, { n: "macOS", g: "Software" },
+                { n: "CPU", g: "Hardware" }, { n: "RAM", g: "Hardware" }, { n: "Disc Dur", g: "Hardware" }, { n: "Font", g: "Hardware" },
+                { n: "Bit", g: "Unitats" }, { n: "Byte", g: "Unitats" }, { n: "Megabyte", g: "Unitats" }, { n: "Terabyte", g: "Unitats" }
+            ],
+            truths: [
+                { statements: ["La RAM s'esborra en apagar el PC.", "El CPU fa els càlculs.", "El ratolí és obligatori per encendre el PC."], lieIndex: 2 },
+                { statements: ["L'SSD és més ràpid que l'HDD.", "El teclat es connecta per HDMI.", "La font transforma el corrent."], lieIndex: 1 },
+                { statements: ["Linux és gratuït.", "L'antivirus neteja la pols.", "El backup és una còpia de seguretat."], lieIndex: 1 },
+                { statements: ["L'Excel serveix per a crear cartes de text.", "El PowerPoint s'usa per a fer presentacions.", "L'Access és per a bases de dades."], lieIndex: 0 },
+                { statements: ["Un fitxer .jpg és una imatge.", "La paperera de reciclatge esborra els fitxers físicament del disc dur a l'instant.", "Una carpeta serveix per organitzar fitxers."], lieIndex: 1 },
+                { statements: ["La memòria USB és un component físic (hardware).", "El Wi-Fi és un tipus de cable de xarxa.", "El monitor ens mostra la informació visualment."], lieIndex: 1 }
+            ]
+        };
+
+        let gameState = {
+            game: null,
+            currentIndex: 0,
+            score: 0,
+            results: [],
+            selectedWallItems: [],
+            foundGroups: [],
+            wallData: []
+        };
+
+        function showMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('main-header').classList.remove('hidden');
+        }
+
+        function startGame(type) {
+            gameState.game = type;
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.results = [];
+            
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('main-header').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+
+            if (type === 'wall') {
+                gameState.wallData = [...DATA.wall].sort(() => Math.random() - 0.5);
+                gameState.foundGroups = [];
+                gameState.selectedWallItems = [];
+            }
+
+            renderGame();
+        }
+
+        function renderGame() {
+            const container = document.getElementById('game-content');
+            container.innerHTML = '';
+            if (gameState.game === 'pasaparaula') renderPasaparaula(container);
+            if (gameState.game === 'trivial') renderTrivial(container);
+            if (gameState.game === 'wall') renderWall(container);
+            if (gameState.game === 'truths') renderTwoTruths(container);
+        }
+
+        function renderPasaparaula(container) {
+            const current = DATA.pasaparaula[gameState.currentIndex];
+            container.innerHTML = `
+                <div class="rosco-container">
+                    ${DATA.pasaparaula.map((item, i) => {
+                        const angle = (i / DATA.pasaparaula.length) * 2 * Math.PI - Math.PI/2;
+                        const x = 140 + 130 * Math.cos(angle);
+                        const y = 140 + 130 * Math.sin(angle);
+                        let statusClass = i === gameState.currentIndex ? 'active' : '';
+                        if (gameState.results[i] === true) statusClass = 'success';
+                        if (gameState.results[i] === false) statusClass = 'error';
+                        if (gameState.results[i] === 'revealed') statusClass = 'revealed';
+                        return `<div class="rosco-letter ${statusClass}" style="left:${x}px; top:${y}px">${item.l}</div>`;
+                    }).join('')}
+                </div>
+                <div class="w-full max-w-md text-center">
+                    <div class="glass p-6 rounded-2xl mb-4 border-blue-500/20">
+                        <span class="text-blue-400 font-bold text-xs uppercase tracking-tighter">> LLETRA_${current.l}</span>
+                        <p class="text-lg mt-2 font-bold leading-relaxed">${current.d}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="ans" class="flex-1 bg-slate-900 border border-blue-500/30 p-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-blue-400 font-bold" placeholder="root@system:~# " onkeyup="if(event.key==='Enter') checkAnswer()">
+                        <button onclick="checkAnswer()" class="bg-blue-500 px-6 rounded-xl font-bold hover:bg-blue-400 shadow-lg shadow-blue-500/20 transition-all active:scale-95">OK</button>
+                    </div>
+                    <div class="mt-4 flex gap-2 justify-center">
+                        <button onclick="revealAnswer()" class="text-xs text-yellow-500 hover:underline">Veure resposta (0 punts)</button>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => document.getElementById('ans').focus(), 100);
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('ans').value.toLowerCase().trim();
+            const correct = DATA.pasaparaula[gameState.currentIndex].r.toLowerCase();
+            const clean = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            
+            if (clean(input) === clean(correct)) {
+                gameState.results[gameState.currentIndex] = true;
+                gameState.score += 100;
+            } else {
+                gameState.results[gameState.currentIndex] = false;
+            }
+            nextRosco();
+        }
+
+        function revealAnswer() {
+            const correct = DATA.pasaparaula[gameState.currentIndex].r;
+            const input = document.getElementById('ans');
+            input.value = correct.toUpperCase();
+            input.classList.add('text-yellow-500');
+            input.disabled = true;
+            gameState.results[gameState.currentIndex] = 'revealed';
+            setTimeout(() => nextRosco(), 2000);
+        }
+
+        function nextRosco() {
+            gameState.currentIndex++;
+            if (gameState.currentIndex >= DATA.pasaparaula.length) finishGame(`Rosco finalitzat! Punts: ${gameState.score}`);
+            else renderGame();
+        }
+
+        function renderTrivial(container) {
+            const current = DATA.trivial[gameState.currentIndex];
+            container.innerHTML = `
+                <div class="w-full max-w-xl">
+                    <div class="mb-8 text-center">
+                        <div class="h-2 w-full bg-slate-800 rounded-full mb-4">
+                            <div class="h-full bg-purple-500 rounded-full transition-all" style="width: ${(gameState.currentIndex/DATA.trivial.length)*100}%"></div>
+                        </div>
+                        <h2 class="text-2xl font-bold font-pixel text-purple-400 mb-6">${current.q}</h2>
+                    </div>
+                    <div class="grid gap-3">
+                        ${current.a.map((opt, i) => `
+                            <button onclick="selectTrivial(${i})" class="p-4 bg-indigo-900/20 border border-indigo-500/30 rounded-xl text-left hover:bg-indigo-600/30 transition-all flex justify-between items-center group active:scale-[0.98]">
+                                <span class="font-medium font-bold">${opt}</span>
+                                <i class="fas fa-chevron-right opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectTrivial(idx) {
+            const correct = DATA.trivial[gameState.currentIndex].c;
+            const buttons = document.querySelectorAll('#game-content button');
+            buttons.forEach(b => b.disabled = true);
+            if(idx === correct) {
+                buttons[idx].classList.add('bg-green-500/30', 'border-green-500');
+                gameState.score += 50;
+            } else {
+                buttons[idx].classList.add('bg-red-500/30', 'border-red-500');
+                buttons[correct].classList.add('bg-green-500/30', 'border-green-500');
+            }
+            setTimeout(() => {
+                gameState.currentIndex++;
+                if(gameState.currentIndex >= DATA.trivial.length) finishGame(`Trivial completat! Puntuació: ${gameState.score}`);
+                else renderGame();
+            }, 1500);
+        }
+
+        function renderWall(container) {
+            container.innerHTML = `
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold font-pixel text-pink-400 mb-2">Mur Connectat</h2>
+                    <p class="text-slate-400">Selecciona 4 conceptes del mateix grup</p>
+                </div>
+                <div class="grid grid-cols-4 gap-2 w-full max-w-md">
+                    ${gameState.foundGroups.map(g => 
+                        DATA.wall.filter(i => i.g === g).map(item => `
+                            <div class="p-2 aspect-square flex items-center justify-center text-center text-[10px] md:text-xs font-bold rounded-lg bg-pink-600 border border-pink-400 text-white shadow-lg">${item.n}</div>
+                        `).join('')
+                    ).join('')}
+                    ${gameState.wallData.map((item, i) => {
+                        const isSelected = gameState.selectedWallItems.includes(i);
+                        return `<button onclick="toggleWall(${i})" class="p-2 aspect-square flex items-center justify-center text-center text-[10px] md:text-xs font-medium rounded-lg transition-all ${isSelected ? 'bg-pink-500 text-white scale-90 rotate-2' : 'bg-slate-800/80 border border-pink-500/30 hover:bg-pink-900/40'}">${item.n}</button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function toggleWall(idx) {
+            if (gameState.selectedWallItems.includes(idx)) {
+                gameState.selectedWallItems = gameState.selectedWallItems.filter(i => i !== idx);
+            } else {
+                gameState.selectedWallItems.push(idx);
+            }
+
+            if (gameState.selectedWallItems.length === 4) {
+                const items = gameState.selectedWallItems.map(i => gameState.wallData[i]);
+                const group = items[0].g;
+                if (items.every(it => it.g === group)) {
+                    gameState.foundGroups.push(group);
+                    gameState.score += 200;
+                    gameState.wallData = gameState.wallData.filter((_, i) => !gameState.selectedWallItems.includes(i));
+                }
+                gameState.selectedWallItems = [];
+                if (gameState.foundGroups.length === 4) {
+                    setTimeout(() => finishGame(`Mur completat! Punts: ${gameState.score}`), 500);
+                }
+            }
+            renderGame();
+        }
+
+        function renderTwoTruths(container) {
+            const current = DATA.truths[gameState.currentIndex];
+            container.innerHTML = `
+                <div class="w-full max-w-xl text-center">
+                    <h2 class="text-2xl font-bold font-pixel text-emerald-400 mb-8">Troba la MENTIDA</h2>
+                    <div class="grid gap-4">
+                        ${current.statements.map((s, i) => `
+                            <button onclick="checkTruth(${i})" class="p-6 bg-emerald-900/10 border border-emerald-500/20 rounded-2xl text-left hover:bg-emerald-500/20 transition-all flex items-center gap-4 group active:scale-95">
+                                <div class="w-10 h-10 shrink-0 rounded-full bg-emerald-500/20 flex items-center justify-center font-bold text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors">${i+1}</div>
+                                <span class="text-lg font-bold">${s}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkTruth(idx) {
+            const correct = DATA.truths[gameState.currentIndex].lieIndex;
+            const buttons = document.querySelectorAll('#game-content button');
+            buttons.forEach(b => b.disabled = true);
+            if (idx === correct) {
+                buttons[idx].classList.add('bg-green-500/30', 'border-green-500');
+                gameState.score += 30;
+            } else {
+                buttons[idx].classList.add('bg-red-500/30', 'border-red-500');
+                buttons[correct].classList.add('bg-green-500/30', 'border-green-500');
+            }
+            setTimeout(() => {
+                gameState.currentIndex++;
+                if (gameState.currentIndex >= DATA.truths.length) finishGame(`Has detectat les mentides! Punts: ${gameState.score}`);
+                else renderGame();
+            }, 2000);
+        }
+
+        function finishGame(msg) {
+            const container = document.getElementById('game-content');
+            container.innerHTML = `
+                <div class="text-center animate-bounce">
+                    <div class="w-24 h-24 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-yellow-500/50">
+                        <i class="fas fa-trophy text-4xl text-white"></i>
+                    </div>
+                    <h2 class="text-3xl font-pixel text-white mb-4">MISSIÓ COMPLETADA</h2>
+                    <p class="text-slate-400 mb-8 font-bold">${msg}</p>
+                    <button onclick="showMenu()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-slate-200 transition-colors">TORNAR AL MENÚ</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
